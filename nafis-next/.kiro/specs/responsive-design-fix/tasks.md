@@ -1,0 +1,153 @@
+# Implementation Plan
+
+- [x] 1. Write bug condition exploration test
+  - **Property 1: Bug Condition** - Responsive Breakpoint Coverage
+  - **CRITICAL**: This test MUST FAIL on unfixed code - failure confirms the bug exists
+  - **DO NOT attempt to fix the test or the code when it fails**
+  - **NOTE**: This test encodes the expected behavior - it will validate the fix when it passes after implementation
+  - **GOAL**: Surface counterexamples that demonstrate responsive design issues exist
+  - **Scoped PBT Approach**: Test concrete failing cases across different viewport widths
+  - Test that components lack proper breakpoint implementation for tablet/desktop screens
+  - Test for backwards scaling behavior in CalendarView (cells get smaller on larger screens)
+  - Test for fixed grid layouts that don't adapt (WeeklyGoalsView, CalendarView, BottomNavigation)
+  - Test for modal sizing issues on small screens (<375px)
+  - Test for missing safe area support on notched devices
+  - Run test on UNFIXED code
+  - **EXPECTED OUTCOME**: Test FAILS (this is correct - it proves the bugs exist)
+  - Document counterexamples found to understand root cause
+  - Mark task complete when test is written, run, and failure is documented
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12_
+
+- [x] 2. Write preservation property tests (BEFORE implementing fix)
+  - **Property 2: Preservation** - Existing Functionality Preservation
+  - **IMPORTANT**: Follow observation-first methodology
+  - Observe behavior on UNFIXED code for non-buggy functionality
+  - Write property-based tests capturing observed behavior patterns from Preservation Requirements
+  - Test RTL layout for Arabic text displays correctly
+  - Test standard mobile screens (375px-640px) display components correctly
+  - Test touch gestures (swipes, taps, scrolling) work correctly
+  - Test color schemes and visual design remain consistent
+  - Test BottomNavigation view switching works correctly
+  - Test task priority indicators display correctly
+  - Test calendar date highlighting works correctly
+  - Test AI chat messaging works correctly
+  - Test progress statistics calculate correctly
+  - Test localStorage persistence saves/restores data correctly
+  - Property-based testing generates many test cases for stronger guarantees
+  - Run tests on UNFIXED code
+  - **EXPECTED OUTCOME**: Tests PASS (this confirms baseline behavior to preserve)
+  - Mark task complete when tests are written, run, and passing on unfixed code
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10_
+
+- [ ] 3. Fix responsive design issues across all components
+  - [x] 3.1 Add responsive breakpoints to WeeklyGoalsView
+    - Change grid from fixed `grid-cols-3` to responsive `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`
+    - Add consistent gap progression: `gap-2 md:gap-3 lg:gap-4`
+    - Test on mobile (1 column), tablet (2 columns), desktop (3 columns)
+    - _Bug_Condition: Screen width >640px AND component uses only sm: breakpoint (1.1, 1.2)_
+    - _Expected_Behavior: Display 1 column on mobile, 2 on tablet, 3 on desktop (2.2)_
+    - _Preservation: Maintain RTL layout, color schemes, and visual design (3.1, 3.4)_
+    - _Requirements: 1.1, 1.2, 2.1, 2.2, 2.9, 3.1, 3.4_
+
+  - [x] 3.2 Fix CalendarView backwards scaling and grid layout
+    - Change day cell height from backwards `h-14 sm:h-12` to progressive `h-14 md:h-16 lg:h-20`
+    - Ensure 7-column grid maintains proper sizing with `grid-cols-7`
+    - Add horizontal scrolling support for very small screens if needed
+    - Add consistent spacing: `gap-1 md:gap-2`
+    - Test that cells get larger on bigger screens, not smaller
+    - _Bug_Condition: Screen width >640px AND cells decrease in height (1.3, 1.4)_
+    - _Expected_Behavior: Cells increase height progressively on larger screens (2.3, 2.4)_
+    - _Preservation: Maintain date highlighting and task markers (3.7)_
+    - _Requirements: 1.3, 1.4, 2.3, 2.4, 2.9, 3.7_
+
+  - [x] 3.3 Make AddTaskModal responsive
+    - Change from fixed `max-w-md` to responsive `w-[95vw] sm:max-w-md lg:max-w-lg`
+    - Add responsive padding: `p-4 md:p-6`
+    - Test on very small screens (<375px) to ensure proper fit
+    - _Bug_Condition: Screen width <375px AND modal uses fixed max-w-md (1.5)_
+    - _Expected_Behavior: Modal uses responsive width constraints (2.5)_
+    - _Preservation: Maintain modal functionality and styling (3.4)_
+    - _Requirements: 1.5, 2.5, 3.4_
+
+  - [x] 3.4 Improve BottomNavigation for larger screens
+    - Add max-width constraint: `max-w-screen-sm mx-auto` for desktop centering
+    - Or implement sidebar layout for desktop: `lg:flex-col lg:h-screen lg:w-20`
+    - Add responsive icon sizing: `w-6 h-6 md:w-7 md:h-7`
+    - Add landscape orientation support with horizontal scrolling if needed
+    - _Bug_Condition: Screen width >1024px AND navigation uses fixed 4-column grid (1.6, 1.8)_
+    - _Expected_Behavior: Navigation centered with max-width or sidebar layout (2.6, 2.8)_
+    - _Preservation: Maintain view switching functionality (3.5)_
+    - _Requirements: 1.6, 1.8, 2.6, 2.8, 3.5_
+
+  - [x] 3.5 Fix PlannerChatView height calculations
+    - Simplify complex height: replace `h-[calc(100dvh-11rem)] sm:h-[70vh]` with consistent `h-[calc(100dvh-12rem)]`
+    - Add responsive adjustments: `md:h-[calc(100dvh-10rem)]`
+    - Test to ensure no overflow on mobile devices
+    - _Bug_Condition: Mobile device AND complex height calculation causes overflow (1.7)_
+    - _Expected_Behavior: Consistent safe height calculations prevent overflow (2.7)_
+    - _Preservation: Maintain AI chat messaging functionality (3.8)_
+    - _Requirements: 1.7, 2.7, 3.8_
+
+  - [x] 3.6 Add safe area support for notched devices
+    - Add safe area padding to BottomNavigation: `pb-safe` or `pb-[env(safe-area-inset-bottom)]`
+    - Test on iPhone X+ simulators or devices with notches
+    - Ensure navigation buttons remain accessible
+    - _Bug_Condition: Notched device AND missing safe area padding (1.11)_
+    - _Expected_Behavior: Apply safe area padding for bottom navigation (2.11)_
+    - _Preservation: Maintain navigation functionality (3.5)_
+    - _Requirements: 1.11, 2.11, 3.5_
+
+  - [x] 3.7 Fix DailyView date navigation buttons
+    - Change from fixed-width to flexible: `min-w-[80px] flex-1` instead of fixed width
+    - Add responsive padding: `px-3 py-2 md:px-4 md:py-3`
+    - Test on small screens to ensure buttons fit properly
+    - _Bug_Condition: Screen width <375px AND buttons use fixed width (1.12)_
+    - _Expected_Behavior: Buttons use flexible width with min-width constraints (2.12)_
+    - _Preservation: Maintain date navigation functionality (3.4)_
+    - _Requirements: 1.12, 2.12, 3.4_
+
+  - [ ] 3.8 Standardize text handling across components
+    - Apply `truncate` for single-line text (task titles, goal names)
+    - Apply `break-words` for multi-line text (descriptions, chat messages)
+    - Add consistent line-clamp utilities where needed: `line-clamp-2`, `line-clamp-3`
+    - _Bug_Condition: Constrained space AND inconsistent text truncation (1.10)_
+    - _Expected_Behavior: Consistent truncate/break-words application (2.10)_
+    - _Preservation: Maintain text readability and RTL support (3.1, 3.4)_
+    - _Requirements: 1.10, 2.10, 3.1, 3.4_
+
+  - [~] 3.9 Standardize spacing patterns across all components
+    - Apply consistent gap progression: `gap-2 md:gap-3 lg:gap-4`
+    - Apply consistent padding progression: `p-3 md:p-4 lg:p-6`
+    - Apply consistent margin progression: `mb-2 md:mb-3 lg:mb-4`
+    - Review and update all components for consistency
+    - _Bug_Condition: Any component AND inconsistent spacing values (1.9)_
+    - _Expected_Behavior: Consistent spacing progression across breakpoints (2.9)_
+    - _Preservation: Maintain visual design language (3.4)_
+    - _Requirements: 1.9, 2.9, 3.4_
+
+  - [~] 3.10 Verify bug condition exploration test now passes
+    - **Property 1: Expected Behavior** - Responsive Breakpoint Coverage
+    - **IMPORTANT**: Re-run the SAME test from task 1 - do NOT write a new test
+    - The test from task 1 encodes the expected behavior
+    - When this test passes, it confirms the expected behavior is satisfied
+    - Run bug condition exploration test from step 1
+    - **EXPECTED OUTCOME**: Test PASSES (confirms bugs are fixed)
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12_
+
+  - [~] 3.11 Verify preservation tests still pass
+    - **Property 2: Preservation** - Existing Functionality Preservation
+    - **IMPORTANT**: Re-run the SAME tests from task 2 - do NOT write new tests
+    - Run preservation property tests from step 2
+    - **EXPECTED OUTCOME**: Tests PASS (confirms no regressions)
+    - Confirm all tests still pass after fix (no regressions)
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10_
+
+- [~] 4. Checkpoint - Ensure all tests pass
+  - Run all exploration and preservation tests
+  - Verify responsive behavior across mobile (320px-640px), tablet (641px-1024px), and desktop (1025px+)
+  - Test on actual devices or browser dev tools with different viewport sizes
+  - Test landscape orientation on mobile devices
+  - Test on notched devices (iPhone X+ or simulator)
+  - Ensure RTL layout still works correctly for Arabic text
+  - Ensure all existing functionality remains intact
+  - Ask the user if questions arise
